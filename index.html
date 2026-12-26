@@ -115,6 +115,23 @@ label.opt select{min-height:40px;font-size:15px;max-width:60%}
 @media (max-width:900px) and (min-width:601px){:root{--cw:56px;--ch:80px}}
 @media (max-width:360px){header h1 .sub{display:none}header h1{font-size:14px}header button{padding:5px 6px;font-size:12px}:root{--cw:42px;--ch:60px}#hand{gap:3px}}
 @media (max-height:430px) and (orientation:landscape){:root{--cw:36px;--ch:50px}#table{gap:4px;padding:4px}.seat{padding:3px 4px}#msg{font-size:13px;min-height:18px}header{padding:4px 6px}header button{min-height:34px;padding:4px 8px}}
+
+/* triangle layout: West top-left, East top-right, You centered below; each played card sits by its player */
+#arena{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);grid-template-areas:"s1 trump trump s2" "s1 t1 t2 s2" "s1 t0 t0 s2" "s0 s0 s0 s0";gap:6px 8px;align-items:center;justify-items:center}
+#seat1{grid-area:s1;justify-self:start;align-self:start}
+#seat2{grid-area:s2;justify-self:end;align-self:start}
+#seat0{grid-area:s0}
+#trumpBox{grid-area:trump;color:#fff;text-align:center}
+#ts1{grid-area:t1}#ts2{grid-area:t2}#ts0{grid-area:t0}
+#arena .seat{width:100%;max-width:230px;min-width:0}
+.tslot{display:flex;justify-content:center;align-items:center;min-width:var(--cw);min-height:var(--ch)}
+.tslot .tc.empty{width:var(--cw);height:var(--ch);border:2px dashed rgba(255,255,255,.22);border-radius:8px}
+#trumpCard .card{width:calc(var(--cw)*.8);height:calc(var(--ch)*.8)}
+@media (max-width:600px){#arena{grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);gap:4px 4px}#arena .seat{padding:4px 3px}#seat1,#seat2{max-width:110px}}
+@media (max-height:430px) and (orientation:landscape){#arena{gap:3px 8px}#arena .seat{padding:2px 6px}}
+@media (max-width:600px){#table{gap:5px}#arena{gap:3px 4px}#msg{min-height:20px}.tslot .tc.empty{opacity:.8}}
+@media (max-width:360px){:root{--cw:40px;--ch:56px}#hand{gap:3px}}
+@media (max-height:430px) and (orientation:landscape){#table{gap:3px;padding:3px}#arena{gap:2px 8px}#trumpBox .lbl{display:none}#msg{min-height:16px;font-size:12.5px}#handWrap{padding:3px}#handTop{padding-bottom:2px}#actions button{min-height:36px;padding:5px 10px}}
 </style>
 </head>
 <body>
@@ -128,10 +145,14 @@ label.opt select{min-height:40px;font-size:15px;max-width:60%}
 </header>
 <div id="wrap">
   <main id="table">
-    <div id="seats"></div>
-    <div id="mid">
+    <div id="arena">
+      <div class="seat" id="seat1"></div>
+      <div class="seat" id="seat2"></div>
       <div id="trumpBox"><div class="lbl">Trump</div><div id="trumpCard"></div><div id="trumpTxt"></div></div>
-      <div id="trick"></div>
+      <div class="tslot" id="ts1"></div>
+      <div class="tslot" id="ts2"></div>
+      <div class="tslot" id="ts0"></div>
+      <div class="seat" id="seat0"></div>
     </div>
     <div id="msg"></div>
     <div id="banner" class="hidden"></div>
@@ -677,18 +698,37 @@ function activeSeat() {
   if (G.phase === 'play') return G.turn;
   return -1;
 }
+function seatHtml(p, act) {
+  const tg = T.TARGET[G.roles[p]];
+  const chip = act === p ? '<span class="chip">' + (p === 0 ? 'YOU' : 'TURN') + '</span>' : (lastActor === p ? '<span class="chip last">LAST</span>' : '');
+  const backs = p === 0 ? '' : '<div class="st">' + G.hands[p].length + ' cards</div>';
+  return '<div class="nm">' + esc(nm(p)) + chip + '</div><div class="role">' + roleName(p) + ' \u00b7 needs ' + tg + '</div>' +
+    '<div class="st">Tricks: <b>' + G.tricks[p] + '</b> / ' + tg + ' \u00b7 $' + G.cash[p] + '</div>' + backs;
+}
 function renderSeats() {
-  const el = $('seats'); el.innerHTML = '';
   const act = activeSeat();
-  for (const p of [1, 2, 0]) {
-    const d = document.createElement('div');
+  for (const p of [0, 1, 2]) {
+    const d = $('seat' + p);
     d.className = 'seat' + (act === p ? ' turn' : '') + (lastActor === p && act !== p ? ' acted' : '');
-    const tg = T.TARGET[G.roles[p]];
-    const chip = act === p ? '<span class="chip">' + (p === 0 ? 'YOU' : 'TURN') + '</span>' : (lastActor === p ? '<span class="chip last">LAST</span>' : '');
-    const backs = p === 0 ? '' : '<div class="st">' + G.hands[p].length + ' cards</div>';
-    d.innerHTML = '<div class="nm">' + esc(nm(p)) + chip + '</div><div class="role">' + roleName(p) + ' \u00b7 needs ' + tg + '</div>' +
-      '<div class="st">Tricks: <b>' + G.tricks[p] + '</b> / ' + tg + ' \u00b7 $' + G.cash[p] + '</div>' + backs;
-    el.appendChild(d);
+    d.innerHTML = seatHtml(p, act);
+  }
+}
+function renderMid() {
+  const tc = $('trumpCard'); tc.innerHTML = '';
+  if (G.trumpCard) { const c = cardEl(G.trumpCard); c.classList.add('trumpMark'); tc.appendChild(c); }
+  else if (G.trumpCall === '9' || G.trumpCall === '12') { tc.appendChild(cardEl(null)); }
+  $('trumpTxt').textContent = trumpText();
+  const trick = (G.phase === 'play' && G.trick.length) ? { cards: G.trick, winner: -1 } : (shownTrick || (G.lastTrick && G.phase !== 'chiefRedeal' && G.phase !== 'trumpCall' ? G.lastTrick : null));
+  const done = trick && G.phase !== 'play' && G.lastTrick === trick;
+  for (const p of [0, 1, 2]) {
+    const slot = $('ts' + p); slot.innerHTML = '';
+    const t = trick ? trick.cards.find((x) => x.p === p) : null;
+    if (!t) { const e = document.createElement('div'); e.className = 'tc empty'; slot.appendChild(e); continue; }
+    const w = document.createElement('div');
+    w.className = 'tc' + (done && G.lastTrick.winner === p ? ' win' : '');
+    w.dataset.p = p;
+    w.appendChild(cardEl(t.card));
+    slot.appendChild(w);
   }
 }
 function trumpText() {
@@ -696,25 +736,6 @@ function trumpText() {
   if (G.trumpCall === '9') return '9th card (pending)';
   if (G.trumpCall === '12') return '12th card (pending)';
   return 'not called yet';
-}
-function renderMid() {
-  const tc = $('trumpCard'); tc.innerHTML = '';
-  if (G.trumpCard) { const c = cardEl(G.trumpCard); c.classList.add('trumpMark'); tc.appendChild(c); }
-  else if (G.trumpCall === '9' || G.trumpCall === '12') { tc.appendChild(cardEl(null)); }
-  $('trumpTxt').textContent = trumpText();
-  const box = $('trick'); box.innerHTML = '';
-  const trick = (G.phase === 'play' && G.trick.length) ? { cards: G.trick, winner: -1 } : (shownTrick || (G.lastTrick && G.phase !== 'chiefRedeal' && G.phase !== 'trumpCall' ? G.lastTrick : null));
-  if (!trick) { return; }
-  const order = trick.cards;
-  for (const t of order) {
-    const w = document.createElement('div');
-    const winner = trick.winner != null && trick.winner >= 0 ? trick.winner : (G.phase !== 'play' && G.lastTrick === trick ? G.lastTrick.winner : -1);
-    w.className = 'tc' + (winner === t.p ? ' win' : '');
-    w.appendChild(cardEl(t.card));
-    const lab = document.createElement('div'); lab.className = 'who'; lab.textContent = nm(t.p);
-    w.appendChild(lab);
-    box.appendChild(w);
-  }
 }
 function btn(label, fn, cls, disabled) { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.disabled = !!disabled; b.onclick = fn; return b; }
 function renderMsgActions() {
