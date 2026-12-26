@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Trump (5-4-3)</title>
+<style>
+:root{--felt:#1f5f3f;--felt2:#153f2a;--accent:#c9922e;--cw:60px;--ch:86px;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#2a2a2a;color:#1b1b1b;-webkit-text-size-adjust:100%;touch-action:manipulation}
+button,select{font:inherit;touch-action:manipulation}
+button{border:1px solid #888;background:#fff;border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:600}
+button:active:not(:disabled){background:#f1e6cf}
+@media (hover:hover){button:hover:not(:disabled){background:#f1e6cf}}
+button:disabled{opacity:.38;cursor:default}
+button.primary{background:var(--accent);border-color:#9a6d1c;color:#fff}
+button.danger{background:#a8323a;border-color:#7d222a;color:#fff}
+button.small{min-height:40px;padding:6px 10px;font-size:14px}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#141414;color:#eee;flex-wrap:wrap}
+header h1{font-size:19px;margin:0 10px 0 0}
+header .sp{flex:1}
+header button{min-height:40px;padding:6px 12px}
+#hdrInfo{font-size:13px;opacity:.85}
+#wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px;padding:10px}
+#table{position:relative;background:radial-gradient(ellipse at center,var(--felt) 0%,var(--felt2) 100%);border-radius:16px;box-shadow:inset 0 0 40px rgba(0,0,0,.35);padding:10px;display:flex;flex-direction:column;gap:8px}
+#seats{display:flex;justify-content:space-around;gap:8px}
+.seat{color:#fff;text-align:center;font-size:14px;padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.2);min-width:120px;flex:1;max-width:260px}
+.seat .nm{font-weight:700}
+.seat .role{display:inline-block;font-size:12px;background:rgba(255,255,255,.18);border-radius:8px;padding:1px 7px;margin-top:2px}
+.seat .st{font-size:12.5px;opacity:.95;margin-top:2px}
+.seat.turn{box-shadow:0 0 0 4px #ffd76a,0 0 18px rgba(255,215,106,.8);background:rgba(255,215,106,.22)}
+.seat.acted{outline:2px dashed rgba(207,230,255,.9)}
+.chip{display:inline-block;margin-left:5px;background:#ffd76a;color:#3a2a00;border-radius:8px;padding:0 6px;font-size:11px;font-weight:800}
+.chip.last{background:#cfe6ff}
+#mid{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap}
+#trumpBox{color:#fff;text-align:center;font-size:13px;min-width:90px}
+#trumpBox .lbl{font-weight:600}
+#trumpCard{display:flex;justify-content:center;margin-top:3px}
+#trumpCard:empty{display:none}
+#trumpTxt{font-size:16px;font-weight:700;color:#ffd76a}
+#trick{display:flex;gap:10px;justify-content:center;align-items:flex-end;min-height:calc(var(--ch) + 22px)}
+.tc{display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;font-size:12px}
+.tc .who{opacity:.9}
+.tc.win .card{box-shadow:0 0 0 3px #ffd76a,0 0 12px #ffd76a}
+.tc.empty{width:var(--cw);height:var(--ch);border:2px dashed rgba(255,255,255,.35);border-radius:8px}
+#msg{color:#fff;text-align:center;font-size:15px;min-height:24px;text-shadow:0 1px 2px #000;padding:0 6px}
+#msg b{color:#ffd76a}
+#actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#actions:empty{display:none}
+#banner{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;background:#fff6dc;color:#3a2a00;border:2px solid #e0b44a;border-radius:12px;padding:10px 14px;margin:2px auto;max-width:760px;width:100%;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+#banner.hidden{display:none}
+#banner .btext{font-size:17px;font-weight:600;text-align:center}
+#banner .bwho{font-weight:800;color:#8a5a00}
+.nextbtn{font-size:20px;min-height:54px;min-width:130px;padding:10px 26px;border-radius:12px}
+#handWrap{background:rgba(0,0,0,.22);border-radius:12px;padding:6px}
+#handWrap.turn{box-shadow:0 0 0 4px #ffd76a inset}
+#handTop{display:flex;justify-content:space-between;color:#fff;font-size:13px;padding:0 6px 4px;gap:8px;flex-wrap:wrap}
+#hand{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;min-height:calc(var(--ch) + 8px);padding:8px 2px 2px}
+.card{touch-action:manipulation;width:var(--cw);height:var(--ch);border-radius:7px;background:#fff;color:#111;border:1px solid #888;box-shadow:0 2px 4px rgba(0,0,0,.35);position:relative;user-select:none;-webkit-user-select:none;font-weight:700;flex:none;transition:transform .1s;padding:0;min-height:0}
+.card .tl{position:absolute;top:3px;left:5px;font-size:calc(var(--cw)*.34);line-height:1;text-align:center}
+.card .tl small{display:block;font-size:calc(var(--cw)*.36)}
+.card .mid{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw)*.62);padding-top:12px}
+.card.red{color:#c0262d}
+body.four .card.sD{color:#1d5fd1}
+body.four .card.sC{color:#1d8a3a}
+.card.back{background:repeating-linear-gradient(45deg,#7a1f2b 0 5px,#93303d 5px 10px);border:2px solid #fff}
+.card.trumpMark{outline:3px solid #c9922e}
+#hand .card.legal{cursor:pointer;box-shadow:0 0 0 3px #7CFC9A,0 2px 4px rgba(0,0,0,.35)}
+#hand .card.illegal{opacity:.45;filter:grayscale(.6)}
+#hand .card.sel{transform:translateY(-12px);box-shadow:0 0 0 3px #ffd76a,0 4px 8px rgba(0,0,0,.4)}
+aside{display:flex;flex-direction:column;gap:10px}
+.panel{background:#f6f4ee;border-radius:12px;padding:10px}
+.panel h2{font-size:15px;margin:0 0 6px}
+#log{font-size:12.5px;max-height:300px;overflow:auto;line-height:1.45}
+#log .rd{font-weight:700;margin-top:4px}
+#score table{border-collapse:collapse;width:100%;font-size:13px}
+#score th,#score td{border-bottom:1px solid #ddd;padding:3px 5px;text-align:center}
+dialog{display:none}dialog[open],dialog.dlgOpen{display:block}
+dialog{border:none;border-radius:14px;padding:0;max-width:560px;width:calc(100% - 24px);max-height:88vh;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg{padding:16px 18px;overflow:auto;max-height:86vh}
+.dlg h2{margin-top:0}
+.dlg table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+.dlg th,.dlg td{border-bottom:1px solid #ddd;padding:4px 6px;text-align:center}
+.row{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap}
+.dlgFallback{position:fixed;top:50%;left:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);z-index:60;background:#fff;color:#1b1b1b;max-height:88vh;overflow:auto}
+.dlgBack{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.55);z-index:55}
+#startOv{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
+#startOv .box{background:#f6f4ee;border-radius:16px;padding:20px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
+.hidden{display:none!important}
+#toast{position:fixed;left:50%;bottom:18px;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:40;max-width:90%;display:none}
+label.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;font-size:15px}
+label.opt select{min-height:40px;font-size:15px;max-width:60%}
+#errBox{position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#a8323a;color:#fff;padding:10px 12px;border-radius:10px;font:13px/1.4 monospace;white-space:pre-wrap;max-height:40vh;overflow:auto}
+#noJs{background:#fff3cd;color:#5a3b00;padding:10px 12px;font-size:15px;text-align:center;border-bottom:2px solid #e0b44a}
+.pos{color:#1d8a3a;font-weight:700}.neg{color:#a8323a;font-weight:700}
+@media (max-width:900px){#wrap{grid-template-columns:minmax(0,1fr)}aside{display:grid;grid-template-columns:1fr 1fr}#log{max-height:200px}}
+@media (max-width:600px){
+  aside{grid-template-columns:1fr}
+  header{flex-wrap:nowrap;gap:5px;padding:6px}
+  header h1{font-size:16px;margin-right:2px}
+  header button{padding:6px 8px;font-size:13px;min-height:38px}
+  #hdrInfo{display:none}
+  #wrap{padding:6px;gap:6px}
+  #table{padding:6px;gap:6px}
+  .seat{min-width:0;padding:5px 4px;font-size:12.5px}
+  .seat .st{font-size:11.5px}
+  :root{--cw:46px;--ch:66px}
+  #hand{gap:4px}
+  #mid{gap:10px}
+  #banner .btext{font-size:15px}
+}
+@media (max-width:900px) and (min-width:601px){:root{--cw:56px;--ch:80px}}
+@media (max-width:360px){header h1 .sub{display:none}header h1{font-size:14px}header button{padding:5px 6px;font-size:12px}:root{--cw:42px;--ch:60px}#hand{gap:3px}}
+@media (max-height:430px) and (orientation:landscape){:root{--cw:36px;--ch:50px}#table{gap:4px;padding:4px}.seat{padding:3px 4px}#msg{font-size:13px;min-height:18px}header{padding:4px 6px}header button{min-height:34px;padding:4px 8px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Trump<span class="sub" style="font-weight:400;opacity:.8">(5-4-3)</span></h1>
+  <span id="hdrInfo"></span>
+  <span class="sp"></span>
+  <button id="btnNew">New game</button>
+  <button id="btnSettings">Settings</button>
+  <button id="btnHelp">How to play</button>
+</header>
+<div id="wrap">
+  <main id="table">
+    <div id="seats"></div>
+    <div id="mid">
+      <div id="trumpBox"><div class="lbl">Trump</div><div id="trumpCard"></div><div id="trumpTxt"></div></div>
+      <div id="trick"></div>
+    </div>
+    <div id="msg"></div>
+    <div id="banner" class="hidden"></div>
+    <div id="actions"></div>
+    <div id="handWrap">
+      <div id="handTop"><span id="handInfo"></span><span id="selInfo"></span></div>
+      <div id="hand"></div>
+    </div>
+  </main>
+  <aside>
+    <div class="panel"><h2>Rounds</h2><div id="score"></div></div>
+    <div class="panel"><h2>Log</h2><div id="log"></div></div>
+  </aside>
+</div>
+<div id="startOv">
+  <div class="box">
+    <h2 style="margin-top:0">Trump (5-4-3)</h2>
+    <p>You play South against two computer players. Choose your settings:</p>
+    <div id="startOpts"></div>
+    <div class="row"><button id="startHelp">How to play</button><button class="primary" id="startGo">Start game</button></div>
+  </div>
+</div>
+<dialog id="setDlg"><div class="dlg"><h2>Settings</h2><div id="setBody"></div>
+<div class="row"><button id="setCancel">Cancel</button><button class="primary" id="setApply">Apply &amp; start new game</button></div></div></dialog>
+<dialog id="helpDlg"><div class="dlg" id="helpBody"></div></dialog>
+<dialog id="resDlg"><div class="dlg" id="resBody"></div></dialog>
+<dialog id="lastDlg"><div class="dlg" id="lastBody"></div></dialog>
+<noscript><div id="noJs">This page is showing without its program running, so the buttons will not respond. If you opened it from the Files app or as an attachment preview, open it in Safari instead (for example from a web link).</div></noscript>
+<div id="toast"></div>
+<script>
+window.__errs = [];
+window.__showErr = function (msg) {
+  try {
+    window.__errs.push(String(msg));
+    var b = document.getElementById('errBox');
+    if (!b) { b = document.createElement('div'); b.id = 'errBox'; (document.body || document.documentElement).appendChild(b); }
+    b.textContent = 'Something went wrong: ' + window.__errs.join(' | ');
+  } catch (e) {}
+};
+window.onerror = function (msg, src, line) { window.__showErr(msg + (line ? ' (line ' + line + ')' : '')); return false; };
+if (!Element.prototype.closest) { Element.prototype.closest = function (sel) { var el = this; while (el && el.nodeType === 1) { var m = el.matches || el.webkitMatchesSelector || el.msMatchesSelector; if (m && m.call(el, sel)) return el; el = el.parentElement || el.parentNode; } return null; }; }
+if (window.NodeList && !NodeList.prototype.forEach) { NodeList.prototype.forEach = Array.prototype.forEach; }
+(function () {
+  var P = window.HTMLDialogElement && HTMLDialogElement.prototype;
+  if (P && P.showModal) return;
+  function open(d) { if (d.hasAttribute('open')) return; d.setAttribute('open', ''); d.classList.add('dlgOpen');
+    var back = document.createElement('div'); back.className = 'dlgBack'; back.setAttribute('data-for', d.id); document.body.appendChild(back); d.classList.add('dlgFallback'); }
+  function close(d) { if (!d.hasAttribute('open')) return; d.removeAttribute('open'); d.classList.remove('dlgOpen'); d.classList.remove('dlgFallback');
+    var backs = document.querySelectorAll('.dlgBack'); for (var i = 0; i < backs.length; i++) if (backs[i].getAttribute('data-for') === d.id) backs[i].parentNode.removeChild(backs[i]); }
+  var ds = document.getElementsByTagName('dialog');
+  for (var i = 0; i < ds.length; i++) { ds[i].showModal = function () { open(this); }; ds[i].show = function () { open(this); }; ds[i].close = function () { close(this); }; }
+})();
+</script>
+<script>
+try {
+/*ENGINE-START*/
+const Trump = (function () {
+  "use strict";
+  const SUITS = ['S', 'H', 'D', 'C'];
+  const SYM = { S: '\u2660', H: '\u2665', D: '\u2666', C: '\u2663' };
+  const SUIT_NAME = { S: 'Spades', H: 'Hearts', D: 'Diamonds', C: 'Clubs' };
+  const RANKS = [6, 7, 8, 9, 10, 11, 12, 13, 14];
+  const RL = { 6: '6', 7: '7', 8: '8', 9: '9', 10: '10', 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
+  const ROLE = { D: 'Distributor', C: 'Chief', M: 'Middle man' };
+  const TARGET = { D: 3, C: 5, M: 4 };
+  const START_CASH = { D: 18, C: 19, M: 19 };
+  const SEAT_NAMES = ['You', 'West', 'East'];
+  // Seats in anticlockwise order: 0 (South, You) -> 1 -> 2 -> 0.
+
+  function defaultConfig() { return { pace: 'step', sort: 'suit', colors: 'four', anim: 'on' }; }
+  function rng(seed) {
+    let a = (seed >>> 0) || Math.floor(Math.random() * 4294967296) >>> 0;
+    return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  function makeDeck() { const d = []; let id = 0; for (const s of SUITS) for (const r of RANKS) d.push({ id: id++, s: s, r: r }); return d; }
+  function shuffle(d, rand) { for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); const t = d[i]; d[i] = d[j]; d[j] = t; } return d; }
+  function cardName(c) { return RL[c.r] + SYM[c.s]; }
+  function isFigure(c) { return c.r >= 11; }
+  const next = (p) => (p + 1) % 3;
+
+  function log(g, s) { g.log.push(s); }
+
+  function newGame(cfg, seed) {
+    const rand = rng(seed);
+    const g = {
+      cfg: Object.assign(defaultConfig(), cfg || {}), rand: rand, seed: seed,
+      names: SEAT_NAMES.slice(),
+      roles: ['D', 'C', 'M'], // round 1: You = Distributor, seat 1 = Chief, seat 2 = Middle man
+      cash: [0, 0, 0], roundNo: 0, history: [], log: [], gameOver: false, standings: null
+    };
+    for (let p = 0; p < 3; p++) g.cash[p] = START_CASH[g.roles[p]];
+    startRound(g);
+    return g;
+  }
+  function seatOf(g, role) { return g.roles.indexOf(role); }
+  function roleOf(g, p) { return g.roles[p]; }
+
+  function startRound(g) {
+    g.roundNo++;
+    g.round = { redeals: 0 };
+    log(g, 'Round ' + g.roundNo + ': ' + g.names.map((n, p) => n + ' = ' + ROLE[g.roles[p]]).join(', ') + '.');
+    dealFirst(g);
+  }
+  function dealFirst(g) {
+    const deck = shuffle(makeDeck(), g.rand);
+    g.deck = deck; g.dealt = 0;
+    g.hands = [[], [], []];
+    g.tricks = [0, 0, 0];
+    g.played = [];
+    g.trick = []; g.trickNo = 1; g.lastTrick = null; g.trickHistory = [];
+    g.trump = null; g.trumpCall = null; g.trumpCard = null; g.trumpKnown = false;
+    g.chiefFive = null;
+    g.settlement = null;
+    const c = seatOf(g, 'C');
+    // 5 cards each: Chief, Middle man, Distributor
+    for (let k = 0; k < 3; k++) { const p = (c + k) % 3; for (let i = 0; i < 5; i++) g.hands[p].push(deck[g.dealt++]); }
+    g.chiefFive = g.hands[c].slice();
+    g.phase = 'chiefRedeal';
+    if (!chiefCanRedeal(g)) afterChiefRedeal(g);
+  }
+  function chiefCanRedeal(g) { const c = seatOf(g, 'C'); return g.phase === 'chiefRedeal' && !g.chiefFive.some(isFigure); }
+  function chiefRedeal(g, yes) {
+    if (g.phase !== 'chiefRedeal') throw new Error('not in chief redeal phase');
+    const c = seatOf(g, 'C');
+    if (yes) {
+      if (g.chiefFive.some(isFigure)) throw new Error('chief has a figure card');
+      g.round.redeals++;
+      log(g, g.names[c] + ' (Chief) has no figure card in the first 5 and asks for a redeal.');
+      dealFirst(g);
+      return;
+    }
+    log(g, g.names[c] + ' (Chief) keeps the deal.');
+    afterChiefRedeal(g);
+  }
+  function afterChiefRedeal(g) { g.phase = 'trumpCall'; }
+
+  // call: 'S'|'H'|'D'|'C'|'9'|'12'
+  function callTrump(g, call) {
+    if (g.phase !== 'trumpCall') throw new Error('not in trump call phase');
+    if (!['S', 'H', 'D', 'C', '9', '12'].includes(call)) throw new Error('bad trump call');
+    const c = seatOf(g, 'C');
+    g.trumpCall = call;
+    if (SUITS.includes(call)) {
+      g.trump = call; g.trumpKnown = true;
+      log(g, g.names[c] + ' (Chief) calls ' + SUIT_NAME[call] + ' as trump.');
+    } else {
+      log(g, g.names[c] + ' (Chief) calls the ' + call + 'th card as trump.');
+    }
+    // deal 4 each
+    for (let k = 0; k < 3; k++) {
+      const p = (c + k) % 3;
+      for (let i = 0; i < 4; i++) {
+        const card = g.deck[g.dealt++];
+        g.hands[p].push(card);
+        if (call === '9' && p === c && i === 3) reveal(g, card, 9);
+      }
+    }
+    // deal 3 each
+    for (let k = 0; k < 3; k++) {
+      const p = (c + k) % 3;
+      for (let i = 0; i < 3; i++) {
+        const card = g.deck[g.dealt++];
+        g.hands[p].push(card);
+        if (call === '12' && p === c && i === 2) reveal(g, card, 12);
+      }
+    }
+    if (!g.trump) throw new Error('trump not set');
+    g.phase = 'distRedeal';
+    if (!distCanRedeal(g)) beginPlay(g);
+  }
+  function reveal(g, card, n) {
+    g.trumpCard = card; g.trump = card.s; g.trumpKnown = true;
+    log(g, "The Chief's " + n + "th card is turned up: " + cardName(card) + '. Trump is ' + SUIT_NAME[card.s] + '.');
+  }
+  function distCanRedeal(g) { const d = seatOf(g, 'D'); return g.phase === 'distRedeal' && !g.hands[d].some((x) => x.s === g.trump); }
+  function distRedeal(g, yes) {
+    if (g.phase !== 'distRedeal') throw new Error('not in distributor redeal phase');
+    const d = seatOf(g, 'D');
+    if (yes) {
+      if (g.hands[d].some((x) => x.s === g.trump)) throw new Error('distributor has trump');
+      g.round.redeals++;
+      log(g, g.names[d] + ' (Distributor) has no trump and announces a redeal.');
+      dealFirst(g);
+      return;
+    }
+    log(g, g.names[d] + ' (Distributor) plays the round.');
+    beginPlay(g);
+  }
+  function beginPlay(g) {
+    g.phase = 'play';
+    g.turn = seatOf(g, 'C');
+    g.leader = g.turn;
+    g.trick = [];
+    log(g, g.names[g.turn] + ' (Chief) leads the first trick.');
+  }
+
+  function legalCards(g, p) {
+    if (g.phase !== 'play' || g.turn !== p) return [];
+    const h = g.hands[p];
+    if (g.trick.length === 0) return h.slice();
+    const led = g.trick[0].card.s;
+    const f = h.filter((c) => c.s === led);
+    return f.length ? f : h.slice();
+  }
+  function trickWinner(trick, trump) {
+    const led = trick[0].card.s;
+    let best = null;
+    for (const t of trick) {
+      const c = t.card;
+      if (c.s !== led && c.s !== trump) continue;
+      if (!best) { best = t; continue; }
+      const b = best.card;
+      if (c.s === trump && b.s !== trump) best = t;
+      else if (c.s === b.s && c.r > b.r) best = t;
+    }
+    return best.p;
+  }
+  function playCard(g, p, cardId) {
+    if (g.phase !== 'play') throw new Error('not playing');
+    if (g.turn !== p) throw new Error('not your turn');
+    const legal = legalCards(g, p);
+    const card = legal.find((c) => c.id === cardId);
+    if (!card) throw new Error('illegal card');
+    g.hands[p] = g.hands[p].filter((c) => c.id !== cardId);
+    g.trick.push({ p: p, card: card });
+    g.played.push(card);
+    log(g, g.names[p] + ' plays ' + cardName(card) + '.');
+    if (g.trick.length < 3) { g.turn = next(p); return; }
+    const w = trickWinner(g.trick, g.trump);
+    g.tricks[w]++;
+    g.lastTrick = { no: g.trickNo, cards: g.trick.slice(), winner: w, leader: g.leader };
+    g.trickHistory.push(g.lastTrick);
+    log(g, g.names[w] + ' wins trick ' + g.trickNo + '.');
+    g.phase = 'trickEnd';
+    g.trickWinner = w;
+  }
+  function nextTrick(g) {
+    if (g.phase !== 'trickEnd') return;
+    if (g.trickNo >= 12) { settle(g); return; }
+    g.trickNo++;
+    g.trick = [];
+    g.leader = g.trickWinner;
+    g.turn = g.trickWinner;
+    g.phase = 'play';
+  }
+
+  // Settlement: each short player pays $1 per missing trick; each over-target player receives exactly their surplus.
+  function computeSettlement(roles, tricks) {
+    const diff = [0, 1, 2].map((p) => tricks[p] - TARGET[roles[p]]);
+    const pay = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; // pay[from][to]
+    const shorts = [0, 1, 2].filter((p) => diff[p] < 0);
+    const overs = [0, 1, 2].filter((p) => diff[p] > 0);
+    if (shorts.length === 1 && overs.length >= 1) {
+      for (const o of overs) pay[shorts[0]][o] = diff[o];
+    } else if (overs.length === 1 && shorts.length >= 1) {
+      for (const s of shorts) pay[s][overs[0]] = -diff[s];
+    } else if (shorts.length || overs.length) {
+      throw new Error('impossible settlement');
+    }
+    const net = [0, 1, 2].map((p) => { let n = 0; for (let q = 0; q < 3; q++) n += pay[q][p] - pay[p][q]; return n; });
+    return { diff: diff, pay: pay, net: net };
+  }
+  function settle(g) {
+    const s = computeSettlement(g.roles, g.tricks);
+    for (let p = 0; p < 3; p++) g.cash[p] += s.net[p];
+    s.tricks = g.tricks.slice(); s.roles = g.roles.slice(); s.roundNo = g.roundNo; s.cash = g.cash.slice(); s.trump = g.trump; s.redeals = g.round.redeals;
+    g.settlement = s;
+    g.history.push(s);
+    const ex = [];
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (s.pay[a][b]) ex.push(g.names[a] + ' pays $' + s.pay[a][b] + ' to ' + g.names[b]);
+    log(g, 'Round ' + g.roundNo + ' over. Tricks: ' + g.names.map((n, p) => n + ' ' + g.tricks[p] + '/' + TARGET[g.roles[p]]).join(', ') + '. ' + (ex.length ? ex.join('; ') + '.' : 'No money changes hands.'));
+    const broke = [0, 1, 2].filter((p) => g.cash[p] <= 0);
+    if (broke.length) {
+      g.gameOver = true; g.phase = 'gameOver';
+      g.standings = [0, 1, 2].sort((a, b) => g.cash[b] - g.cash[a]);
+      log(g, 'Game over: ' + broke.map((p) => g.names[p]).join(' and ') + ' ran out of money.');
+    } else g.phase = 'roundOver';
+  }
+  function nextRound(g) {
+    if (g.phase !== 'roundOver') throw new Error('round not over');
+    // roles rotate anticlockwise: old Chief -> Distributor, old Middle man -> Chief, old Distributor -> Middle man
+    const map = { C: 'D', M: 'C', D: 'M' };
+    g.roles = g.roles.map((r) => map[r]);
+    startRound(g);
+  }
+
+  // ---------- bots ----------
+  function suitStats(cards) {
+    const st = {};
+    for (const s of SUITS) st[s] = { n: 0, hi: 0, score: 0, cards: [] };
+    for (const c of cards) { const x = st[c.s]; x.n++; x.cards.push(c.r); if (c.r >= 11) x.hi++; }
+    for (const s of SUITS) { const x = st[s]; x.score = x.n * 2 + x.cards.reduce((a, r) => a + (r >= 14 ? 3 : r >= 13 ? 2 : r >= 11 ? 1 : 0), 0); }
+    return st;
+  }
+  function botChiefRedeal(g) {
+    // allowed only with no figure; such a hand is weak -> redeal
+    return true;
+  }
+  function botTrumpCall(g) {
+    const c = seatOf(g, 'C');
+    const five = g.hands[c];
+    const st = suitStats(five);
+    let best = SUITS[0];
+    for (const s of SUITS) if (st[s].score > st[best].score || (st[s].score === st[best].score && st[s].n > st[best].n)) best = s;
+    const b = st[best];
+    if (b.n >= 3 || (b.n === 2 && b.hi >= 1 && b.cards.some((r) => r >= 13))) return best;
+    // flat hand: defer to a later card
+    const figs = five.filter(isFigure).length;
+    return figs >= 2 ? '12' : '9';
+  }
+  function botDistRedeal(g) { return true; }
+
+  function higherUnseen(g, p, card) {
+    // number of higher cards of same suit not in my hand and not yet played
+    let n = 0;
+    for (let r = card.r + 1; r <= 14; r++) {
+      const mine = g.hands[p].some((c) => c.s === card.s && c.r === r);
+      const gone = g.played.some((c) => c.s === card.s && c.r === r);
+      if (!mine && !gone) n++;
+    }
+    return n;
+  }
+  function botPlay(g, p) {
+    const legal = legalCards(g, p);
+    if (!legal.length) throw new Error('bot no legal cards');
+    const trump = g.trump;
+    const byLow = (a, b) => a.r - b.r || (a.s === trump ? 1 : 0) - (b.s === trump ? 1 : 0);
+    const low = (arr) => arr.slice().sort(byLow)[0];
+    const high = (arr) => arr.slice().sort(byLow)[arr.length - 1];
+    const target = TARGET[g.roles[p]];
+    const need = target - g.tricks[p];
+    const left = g.hands[p].length; // including current
+    const desperate = need >= left - 0; // must win almost everything left
+    if (g.trick.length === 0) {
+      // lead
+      const nonTrump = legal.filter((c) => c.s !== trump);
+      const trumps = legal.filter((c) => c.s === trump);
+      // master cards: no higher unseen
+      const masters = legal.filter((c) => higherUnseen(g, p, c) === 0 && (c.s === trump || true));
+      const masterNonTrump = masters.filter((c) => c.s !== trump && c.r >= 12);
+      if (masterNonTrump.length && g.trickNo < 11) return high(masterNonTrump);
+      if (trumps.length >= 3 && g.trickNo < 9) return high(trumps); // draw trumps
+      if (nonTrump.length) {
+        // lead low from longest non-trump suit, keep high cards
+        const cnt = {};
+        nonTrump.forEach((c) => { cnt[c.s] = (cnt[c.s] || 0) + 1; });
+        const sorted = nonTrump.slice().sort((a, b) => (cnt[b.s] - cnt[a.s]) || (a.r - b.r));
+        return desperate && masterNonTrump.length ? high(masterNonTrump) : sorted[0];
+      }
+      return low(trumps);
+    }
+    const led = g.trick[0].card.s;
+    const curWin = trickWinner(g.trick, trump);
+    const winCard = g.trick.find((t) => t.p === curWin).card;
+    const last = g.trick.length === 2;
+    const canWinWith = (c) => trickWinner(g.trick.concat([{ p: p, card: c }]), trump) === p;
+    const winners = legal.filter(canWinWith);
+    const follows = legal[0].s === led && g.hands[p].some((c) => c.s === led);
+    if (follows) {
+      if (winners.length) {
+        // win cheaply; if not last and the cheapest winner is a high card and we are comfortably ahead, maybe duck
+        const w = low(winners);
+        if (!last && !desperate && g.tricks[p] >= target + 1 && w.r >= 13) return low(legal);
+        return w;
+      }
+      return low(legal);
+    }
+    // void in led suit
+    const trumpWinners = winners.filter((c) => c.s === trump);
+    if (trumpWinners.length) {
+      const partnerWinning = false;
+      const winningIsTrump = winCard.s === trump;
+      if (!last && !winningIsTrump && winCard.r <= 10 && !desperate) {
+        // second player: cheap led-suit card might still lose to third; trump only if we need tricks
+        if (need > 0 || g.tricks[p] < target) return low(trumpWinners);
+      }
+      return low(trumpWinners);
+    }
+    // cannot win: discard lowest non-trump, else lowest trump
+    const junk = legal.filter((c) => c.s !== trump);
+    return junk.length ? low(junk) : low(legal);
+  }
+
+  return {
+    SUITS: SUITS, SYM: SYM, SUIT_NAME: SUIT_NAME, RANKS: RANKS, RL: RL, ROLE: ROLE, TARGET: TARGET, START_CASH: START_CASH,
+    defaultConfig: defaultConfig, rng: rng, makeDeck: makeDeck, cardName: cardName, isFigure: isFigure, next: next,
+    newGame: newGame, seatOf: seatOf, roleOf: roleOf, startRound: startRound,
+    chiefCanRedeal: chiefCanRedeal, chiefRedeal: chiefRedeal, callTrump: callTrump, distCanRedeal: distCanRedeal, distRedeal: distRedeal,
+    legalCards: legalCards, trickWinner: trickWinner, playCard: playCard, nextTrick: nextTrick, computeSettlement: computeSettlement, nextRound: nextRound,
+    botChiefRedeal: botChiefRedeal, botTrumpCall: botTrumpCall, botDistRedeal: botDistRedeal, botPlay: botPlay
+  };
+})();
+/*ENGINE-END*/
+const T = Trump;
+const $ = (id) => document.getElementById(id);
+const LS = 'trump543-settings';
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem(LS, JSON.stringify(v)); } catch (e) {} }
+};
+let cfg = Object.assign(T.defaultConfig(), store.get() || {});
+let G = null;
+let timer = null;
+let paused = null;      // { lines: [..] } while Step mode waits for Next
+let selected = null;    // card id selected in hand
+let shownTrick = null;  // trick displayed on table (last completed trick until next play)
+let lastActor = -1;
+let resultShownFor = null;
+
+function esc(s) { return String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+function stepMode() { return cfg.pace === 'step'; }
+function speedMs() { return ({ slow: 1700, normal: 950, fast: 400 })[cfg.pace] || 950; }
+function nm(p) { return G.names[p]; }
+function roleName(p) { return T.ROLE[G.roles[p]]; }
+function who(p) { return nm(p) + ' (' + roleName(p) + ')'; }
+
+function cardEl(c, opts) {
+  opts = opts || {};
+  const d = document.createElement(opts.button ? 'button' : 'div');
+  if (!c) { d.className = 'card back'; return d; }
+  const red = c.s === 'H' || c.s === 'D';
+  d.className = 'card s' + c.s + (red ? ' red' : '');
+  d.dataset.id = c.id;
+  const lab = T.RL[c.r], sy = T.SYM[c.s];
+  d.innerHTML = '<span class="tl">' + lab + '<small>' + sy + '</small></span><span class="mid">' + sy + '</span>';
+  d.setAttribute('aria-label', lab + ' of ' + T.SUIT_NAME[c.s]);
+  return d;
+}
+function sortHand(cards) {
+  const order = { S: 0, H: 2, C: 1, D: 3 };
+  const a = cards.slice();
+  if (cfg.sort === 'rank') a.sort((x, y) => y.r - x.r || order[x.s] - order[y.s]);
+  else a.sort((x, y) => order[x.s] - order[y.s] || y.r - x.r);
+  return a;
+}
+
+// ---------- game flow ----------
+function newGame() {
+  clearTimeout(timer);
+  G = T.newGame(cfg);
+  paused = null; selected = null; shownTrick = null; lastActor = -1; resultShownFor = null;
+  applyColors();
+  render();
+  schedule();
+}
+function applyColors() { document.body.classList.toggle('four', cfg.colors === 'four'); }
+
+function isBotDecision() {
+  if (!G || G.gameOver) return false;
+  if (G.phase === 'chiefRedeal') return T.seatOf(G, 'C') !== 0;
+  if (G.phase === 'trumpCall') return T.seatOf(G, 'C') !== 0;
+  if (G.phase === 'distRedeal') return T.seatOf(G, 'D') !== 0;
+  if (G.phase === 'play') return G.turn !== 0;
+  return false;
+}
+function humanWaiting() {
+  if (!G) return false;
+  if (G.phase === 'chiefRedeal') return T.seatOf(G, 'C') === 0;
+  if (G.phase === 'trumpCall') return T.seatOf(G, 'C') === 0;
+  if (G.phase === 'distRedeal') return T.seatOf(G, 'D') === 0;
+  if (G.phase === 'play') return G.turn === 0;
+  return false;
+}
+function schedule() {
+  clearTimeout(timer);
+  if (!G || paused) return;
+  if (G.phase === 'trickEnd') { timer = setTimeout(advanceTrick, stepMode() ? 250 : Math.min(speedMs(), 1200)); return; }
+  if (isBotDecision()) { timer = setTimeout(botStep, stepMode() ? 450 : speedMs()); return; }
+  if (G.phase === 'roundOver' || G.phase === 'gameOver') showResult();
+}
+function advanceTrick() {
+  if (!G || G.phase !== 'trickEnd') return;
+  T.nextTrick(G);
+  if (G.phase === 'play') shownTrick = null;
+  render();
+  schedule();
+}
+function botStep() {
+  if (!G || paused) return;
+  const before = G.log.length;
+  const phase = G.phase;
+  let actor = -1;
+  try {
+    if (phase === 'chiefRedeal') { actor = T.seatOf(G, 'C'); T.chiefRedeal(G, T.botChiefRedeal(G)); }
+    else if (phase === 'trumpCall') { actor = T.seatOf(G, 'C'); T.callTrump(G, T.botTrumpCall(G)); }
+    else if (phase === 'distRedeal') { actor = T.seatOf(G, 'D'); T.distRedeal(G, T.botDistRedeal(G)); }
+    else if (phase === 'play') { actor = G.turn; const c = T.botPlay(G, actor); T.playCard(G, actor, c.id); shownTrick = null; }
+  } catch (e) { G.log.push('Bot error: ' + e.message); if (window.__showErr) window.__showErr(e.message); }
+  lastActor = actor;
+  const lines = G.log.slice(before);
+  render();
+  // Step mode: pause after a bot action unless the next thing is the human's own decision
+  if (stepMode() && !humanWaiting() && G.phase !== 'roundOver' && G.phase !== 'gameOver') {
+    paused = { lines: lines, actor: actor };
+    render();
+    return;
+  }
+  schedule();
+}
+function nextStep() {
+  if (!paused) return;
+  paused = null;
+  render();
+  schedule();
+}
+
+// ---------- human actions ----------
+function humanPlay(id) {
+  if (paused || G.phase !== 'play' || G.turn !== 0) return;
+  const legal = T.legalCards(G, 0);
+  if (!legal.some((c) => c.id === id)) { toast('You must follow suit if you can.'); return; }
+  if (selected !== id) { selected = id; render(); return; }
+  T.playCard(G, 0, id);
+  selected = null; shownTrick = null; lastActor = 0;
+  render(); schedule();
+}
+function confirmPlay() {
+  if (selected == null) return;
+  const id = selected;
+  selected = null;
+  if (G.phase !== 'play' || G.turn !== 0) { render(); return; }
+  T.playCard(G, 0, id);
+  shownTrick = null; lastActor = 0;
+  render(); schedule();
+}
+function humanChiefRedeal(yes) { T.chiefRedeal(G, yes); lastActor = 0; render(); schedule(); }
+function humanCall(call) { T.callTrump(G, call); lastActor = 0; render(); schedule(); }
+function humanDistRedeal(yes) { T.distRedeal(G, yes); lastActor = 0; render(); schedule(); }
+function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none'; }, 2000); }
+
+// ---------- rendering ----------
+function render() {
+  if (!G) return;
+  renderHeader(); renderSeats(); renderMid(); renderMsgActions(); renderBanner(); renderHand(); renderScore(); renderLog();
+}
+function renderHeader() {
+  $('hdrInfo').textContent = 'Round ' + G.roundNo + ' \u00b7 Trick ' + Math.min(G.trickNo, 12) + '/12';
+}
+function activeSeat() {
+  if (!G) return -1;
+  if (G.phase === 'chiefRedeal' || G.phase === 'trumpCall') return T.seatOf(G, 'C');
+  if (G.phase === 'distRedeal') return T.seatOf(G, 'D');
+  if (G.phase === 'play') return G.turn;
+  return -1;
+}
+function renderSeats() {
+  const el = $('seats'); el.innerHTML = '';
+  const act = activeSeat();
+  for (const p of [1, 2, 0]) {
+    const d = document.createElement('div');
+    d.className = 'seat' + (act === p ? ' turn' : '') + (lastActor === p && act !== p ? ' acted' : '');
+    const tg = T.TARGET[G.roles[p]];
+    const chip = act === p ? '<span class="chip">' + (p === 0 ? 'YOU' : 'TURN') + '</span>' : (lastActor === p ? '<span class="chip last">LAST</span>' : '');
+    const backs = p === 0 ? '' : '<div class="st">' + G.hands[p].length + ' cards</div>';
+    d.innerHTML = '<div class="nm">' + esc(nm(p)) + chip + '</div><div class="role">' + roleName(p) + ' \u00b7 needs ' + tg + '</div>' +
+      '<div class="st">Tricks: <b>' + G.tricks[p] + '</b> / ' + tg + ' \u00b7 $' + G.cash[p] + '</div>' + backs;
+    el.appendChild(d);
+  }
+}
+function trumpText() {
+  if (G.trump && G.trumpKnown) return T.SUIT_NAME[G.trump] + ' ' + T.SYM[G.trump];
+  if (G.trumpCall === '9') return '9th card (pending)';
+  if (G.trumpCall === '12') return '12th card (pending)';
+  return 'not called yet';
+}
+function renderMid() {
+  const tc = $('trumpCard'); tc.innerHTML = '';
+  if (G.trumpCard) { const c = cardEl(G.trumpCard); c.classList.add('trumpMark'); tc.appendChild(c); }
+  else if (G.trumpCall === '9' || G.trumpCall === '12') { tc.appendChild(cardEl(null)); }
+  $('trumpTxt').textContent = trumpText();
+  const box = $('trick'); box.innerHTML = '';
+  const trick = (G.phase === 'play' && G.trick.length) ? { cards: G.trick, winner: -1 } : (shownTrick || (G.lastTrick && G.phase !== 'chiefRedeal' && G.phase !== 'trumpCall' ? G.lastTrick : null));
+  if (!trick) { return; }
+  const order = trick.cards;
+  for (const t of order) {
+    const w = document.createElement('div');
+    const winner = trick.winner != null && trick.winner >= 0 ? trick.winner : (G.phase !== 'play' && G.lastTrick === trick ? G.lastTrick.winner : -1);
+    w.className = 'tc' + (winner === t.p ? ' win' : '');
+    w.appendChild(cardEl(t.card));
+    const lab = document.createElement('div'); lab.className = 'who'; lab.textContent = nm(t.p);
+    w.appendChild(lab);
+    box.appendChild(w);
+  }
+}
+function btn(label, fn, cls, disabled) { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.disabled = !!disabled; b.onclick = fn; return b; }
+function renderMsgActions() {
+  const m = $('msg'), a = $('actions'); a.innerHTML = '';
+  if (paused) { m.textContent = 'Tap Next to continue.'; return; }
+  if (G.phase === 'gameOver') { m.innerHTML = '<b>Game over.</b>'; a.appendChild(btn('Show result', showResult, '')); a.appendChild(btn('New game', openStart, 'primary')); return; }
+  if (G.phase === 'roundOver') { m.innerHTML = '<b>Round ' + G.roundNo + ' over.</b>'; a.appendChild(btn('Show result', showResult, '')); a.appendChild(btn('Next round', doNextRound, 'primary')); return; }
+  if (G.phase === 'trickEnd') { m.textContent = nm(G.trickWinner) + ' wins trick ' + G.trickNo + '.'; addLast(a); return; }
+  if (G.phase === 'chiefRedeal') {
+    if (T.seatOf(G, 'C') === 0) {
+      m.innerHTML = '<b>You are the Chief.</b> Your first 5 cards have no J, Q, K or A. Ask for a redeal?';
+      a.appendChild(btn('Redeal', () => humanChiefRedeal(true), 'danger'));
+      a.appendChild(btn('Keep the deal', () => humanChiefRedeal(false), 'primary'));
+    } else m.textContent = who(T.seatOf(G, 'C')) + ' is deciding\u2026';
+    return;
+  }
+  if (G.phase === 'trumpCall') {
+    if (T.seatOf(G, 'C') === 0) {
+      m.innerHTML = '<b>You are the Chief.</b> Choose trump from your first 5 cards, or call your own 9th or 12th card.';
+      for (const s of T.SUITS) { const b = btn(T.SUIT_NAME[s] + ' ' + T.SYM[s], () => humanCall(s), 'primary'); if (cfg.colors === 'four' ? (s === 'D' || s === 'C') : (s === 'H' || s === 'D')) b.style.color = (cfg.colors === 'four' && s === 'C') ? '#b6f0c4' : '#ffd2d2'; a.appendChild(b); }
+      a.appendChild(btn('My 9th card', () => humanCall('9')));
+      a.appendChild(btn('My 12th card', () => humanCall('12')));
+    } else m.textContent = who(T.seatOf(G, 'C')) + ' is choosing trump\u2026';
+    return;
+  }
+  if (G.phase === 'distRedeal') {
+    if (T.seatOf(G, 'D') === 0) {
+      m.innerHTML = '<b>You are the Distributor.</b> You have no trump cards (' + T.SUIT_NAME[G.trump] + '). Announce a redeal?';
+      a.appendChild(btn('Redeal', () => humanDistRedeal(true), 'danger'));
+      a.appendChild(btn('Play the round', () => humanDistRedeal(false), 'primary'));
+    } else m.textContent = who(T.seatOf(G, 'D')) + ' is checking for trump\u2026';
+    return;
+  }
+  if (G.phase === 'play') {
+    if (G.turn === 0) {
+      const led = G.trick.length ? G.trick[0].card.s : null;
+      m.innerHTML = '<b>Your turn.</b> ' + (led ? 'Follow ' + T.SUIT_NAME[led] + ' if you can. ' : 'You lead. ') + 'Tap a card, then tap it again (or Play) to play it.';
+      a.appendChild(btn('Play selected card', confirmPlay, 'primary', selected == null));
+    } else m.textContent = who(G.turn) + ' is playing\u2026';
+    addLast(a);
+  }
+}
+function addLast(a) { if (G.lastTrick) a.appendChild(btn('Last trick', showLast, 'small')); }
+function renderBanner() {
+  const b = $('banner');
+  if (!paused) { b.classList.add('hidden'); b.innerHTML = ''; return; }
+  b.classList.remove('hidden');
+  b.innerHTML = '<div class="btext">' + paused.lines.map((l) => esc(l)).join('<br>') + '</div>';
+  const nb = document.createElement('button');
+  nb.className = 'primary nextbtn'; nb.id = 'btnNext'; nb.textContent = 'Next \u25b6';
+  nb.onclick = nextStep;
+  b.appendChild(nb);
+}
+function renderHand() {
+  const box = $('hand'); box.innerHTML = '';
+  const myTurn = !paused && G.phase === 'play' && G.turn === 0;
+  const legal = myTurn ? new Set(T.legalCards(G, 0).map((c) => c.id)) : new Set();
+  const five = G.hands[0];
+  for (const c of sortHand(five)) {
+    const el = cardEl(c, { button: true });
+    if (G.trump && G.trumpKnown && c.s === G.trump) el.classList.add('trumpMark');
+    if (myTurn) el.classList.add(legal.has(c.id) ? 'legal' : 'illegal');
+    if (selected === c.id) el.classList.add('sel');
+    el.onclick = () => humanPlay(c.id);
+    box.appendChild(el);
+  }
+  const p = 0;
+  $('handInfo').textContent = 'Your hand: ' + five.length + ' \u00b7 ' + roleName(p) + ' \u00b7 tricks ' + G.tricks[p] + '/' + T.TARGET[G.roles[p]] + ' \u00b7 $' + G.cash[p];
+  $('selInfo').textContent = selected != null ? 'Tap the selected card again to play it' : '';
+  $('handWrap').classList.toggle('turn', myTurn || (!paused && humanWaiting()));
+}
+function renderScore() {
+  let h = '<table><tr><th>Round</th>' + G.names.map((n) => '<th>' + esc(n) + '</th>').join('') + '</tr>';
+  for (const s of G.history) {
+    h += '<tr><td>' + s.roundNo + '</td>' + [0, 1, 2].map((p) => '<td>' + s.tricks[p] + '/' + T.TARGET[s.roles[p]] + ' <span class="' + (s.net[p] > 0 ? 'pos' : s.net[p] < 0 ? 'neg' : '') + '">' + (s.net[p] > 0 ? '+' : '') + (s.net[p] || '') + '</span><br>$' + s.cash[p] + '</td>').join('') + '</tr>';
+  }
+  h += '<tr><td><b>Cash</b></td>' + G.cash.map((c) => '<td><b>$' + c + '</b></td>').join('') + '</tr></table>';
+  $('score').innerHTML = h;
+}
+function renderLog() {
+  const el = $('log');
+  el.innerHTML = G.log.map((l) => '<div class="' + (/^Round \d+:/.test(l) ? 'rd' : '') + '">' + esc(l) + '</div>').join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+// ---------- dialogs ----------
+function summaryHtml(s) {
+  let h = '<table><tr><th>Player</th><th>Role</th><th>Tricks</th><th>Target</th><th>+/\u2212</th><th>Cash</th></tr>';
+  for (let p = 0; p < 3; p++) h += '<tr><td>' + esc(nm(p)) + '</td><td>' + T.ROLE[s.roles[p]] + '</td><td>' + s.tricks[p] + '</td><td>' + T.TARGET[s.roles[p]] + '</td><td class="' + (s.net[p] > 0 ? 'pos' : s.net[p] < 0 ? 'neg' : '') + '">' + (s.net[p] > 0 ? '+$' + s.net[p] : s.net[p] < 0 ? '\u2212$' + (-s.net[p]) : '$0') + '</td><td>$' + s.cash[p] + '</td></tr>';
+  h += '</table><p><b>Money exchange:</b> ';
+  const ex = [];
+  for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (s.pay[a][b]) ex.push(esc(nm(a)) + ' pays $' + s.pay[a][b] + ' to ' + esc(nm(b)));
+  h += (ex.length ? ex.join('<br>') : 'No money changes hands.') + '</p>';
+  if (s.redeals) h += '<p>Redeals this round: ' + s.redeals + '</p>';
+  return h;
+}
+function showResult() {
+  const d = $('resDlg');
+  const s = G.settlement;
+  if (!s) return;
+  let h = '<h2>Round ' + s.roundNo + ' result</h2>' + summaryHtml(s);
+  if (G.gameOver) {
+    h += '<h3>Final standings</h3><ol>' + G.standings.map((p) => '<li>' + esc(nm(p)) + ': $' + G.cash[p] + '</li>').join('') + '</ol>';
+    h += '<div class="row"><button class="primary" id="resNew">New game</button><button id="resClose">Close</button></div>';
+  } else {
+    h += '<div class="row"><button id="resClose">Look at table</button><button class="primary" id="resNext">Next round</button></div>';
+  }
+  $('resBody').innerHTML = h;
+  $('resClose').onclick = () => d.close();
+  if ($('resNext')) $('resNext').onclick = () => { d.close(); doNextRound(); };
+  if ($('resNew')) $('resNew').onclick = () => { d.close(); openStart(); };
+  if (!d.hasAttribute('open')) d.showModal();
+}
+function doNextRound() {
+  if (G.phase !== 'roundOver') return;
+  T.nextRound(G);
+  paused = null; selected = null; shownTrick = null; lastActor = -1;
+  render(); schedule();
+}
+function showLast() {
+  const lt = G.lastTrick; if (!lt) return;
+  const d = $('lastDlg');
+  let h = '<h2>Trick ' + lt.no + '</h2><div style="display:flex;gap:10px;justify-content:center">';
+  for (const t of lt.cards) h += '<div style="text-align:center">' + cardHtml(t.card) + '<div>' + esc(nm(t.p)) + (t.p === lt.winner ? ' \u2713' : '') + '</div></div>';
+  h += '</div><p>' + esc(nm(lt.winner)) + ' won this trick.</p><div class="row"><button class="primary" id="lastClose">Close</button></div>';
+  $('lastBody').innerHTML = h;
+  $('lastClose').onclick = () => d.close();
+  if (!d.hasAttribute('open')) d.showModal();
+}
+function cardHtml(c) {
+  const red = c.s === 'H' || c.s === 'D';
+  return '<div class="card s' + c.s + (red ? ' red' : '') + '" style="display:inline-block"><span class="tl">' + T.RL[c.r] + '<small>' + T.SYM[c.s] + '</small></span><span class="mid">' + T.SYM[c.s] + '</span></div>';
+}
+
+// ---------- settings / start ----------
+const OPTS = [
+  ['pace', 'Computer speed', [['step', 'Step (tap Next after each computer action)'], ['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']]],
+  ['sort', 'Sort my hand', [['suit', 'By suit'], ['rank', 'By rank']]],
+  ['colors', 'Card colours', [['four', 'Four colours (one per suit)'], ['two', 'Two colours (red / black)']]]
+];
+function optsHtml(c, prefix) {
+  return OPTS.map(([k, label, vals]) => '<label class="opt">' + label + '<select data-k="' + k + '" id="' + prefix + k + '">' +
+    vals.map(([v, t]) => '<option value="' + v + '"' + (String(c[k]) === String(v) ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>').join('');
+}
+function readOpts(container, base) {
+  const out = Object.assign({}, base);
+  container.querySelectorAll('select[data-k]').forEach((s) => { out[s.dataset.k] = s.value; });
+  return out;
+}
+function openStart() {
+  clearTimeout(timer);
+  $('startOpts').innerHTML = optsHtml(cfg, 'st_');
+  $('startOv').classList.remove('hidden');
+}
+let lastStart = 0;
+function startPressed(e) {
+  if (e && e.type === 'touchend') e.preventDefault();
+  const now = Date.now(); if (now - lastStart < 700) return; lastStart = now;
+  cfg = readOpts($('startOpts'), cfg);
+  store.set(cfg);
+  $('startOv').classList.add('hidden');
+  newGame();
+}
+$('startGo').onclick = startPressed;
+$('startGo').addEventListener('touchend', startPressed, { passive: false });
+$('btnNew').onclick = () => openStart();
+$('btnSettings').onclick = () => { $('setBody').innerHTML = optsHtml(cfg, 'se_'); $('setDlg').showModal(); };
+$('setCancel').onclick = () => $('setDlg').close();
+$('setApply').onclick = () => { cfg = readOpts($('setBody'), cfg); store.set(cfg); $('setDlg').close(); $('startOv').classList.add('hidden'); newGame(); };
+
+const HELP = '<h2>How to play Trump (5-4-3)</h2>' +
+'<p><b>Players and roles.</b> Three players sit anticlockwise: the Distributor, the Chief and the Middle man. The deck has 36 cards: 6 to 10, J, Q, K, A in four suits (6 low, Ace high). Each player gets 12 cards.</p>' +
+'<p><b>Money and targets.</b> The Distributor starts with $18, the Chief and Middle man with $19. Each round the Distributor must win 3 tricks, the Chief 5 and the Middle man 4.</p>' +
+'<p><b>Dealing.</b> The Distributor deals 5 cards each, starting with the Chief. If the Chief (only) has no J, Q, K or A in those 5, the Chief may ask for a redeal. The Chief then calls trump: a suit, or "9th card" or "12th card", meaning the Chief\'s own 9th card (last of the 4-card batch) or 12th card (last card) is turned face up and its suit is trump. Then 4 cards each and 3 cards each are dealt. If the Distributor (only) then has no trump, the Distributor may announce a redeal.</p>' +
+'<p><b>Play.</b> The Chief leads the first trick face up, then the Middle man and the Distributor play anticlockwise. You must follow the led suit if you can; otherwise you may play a trump or any other card. The highest card of the led suit wins unless someone trumps; the highest trump wins. A card of another suit that is not trump cannot win. The trick winner leads the next trick. There are 12 tricks.</p>' +
+'<p><b>Settlement.</b> A player who wins fewer tricks than the target pays $1 per missing trick, and each player who wins more than the target receives exactly the extra tricks in dollars. Example: Chief 3, Middle man 5, Distributor 4: the Chief pays $1 to each of the others.</p>' +
+'<p><b>Next round.</b> Roles rotate anticlockwise: the Chief becomes Distributor, the Middle man becomes Chief, the Distributor becomes Middle man. The game ends when a player\'s cash reaches $0.</p>' +
+'<p><b>Controls.</b> Tap a card to select it, then tap it again or press "Play selected card". Legal cards are outlined in green. In Step mode (default) tap Next after each computer action.</p>' +
+'<div class="row"><button class="primary" id="helpClose">Close</button></div>';
+function openHelp() { $('helpBody').innerHTML = HELP; $('helpClose').onclick = () => $('helpDlg').close(); $('helpDlg').showModal(); }
+$('btnHelp').onclick = openHelp;
+$('startHelp').onclick = openHelp;
+
+window.__trump = () => G;
+window.__trumpNew = (c) => { cfg = Object.assign(cfg, c || {}); $('startOv').classList.add('hidden'); newGame(); };
+
+applyColors();
+openStart();
+} catch (err) { if (window.__showErr) window.__showErr((err && err.message) || err); else throw err; }
+</script>
+</body>
+</html>
